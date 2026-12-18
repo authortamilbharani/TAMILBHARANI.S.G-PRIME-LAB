@@ -16,12 +16,6 @@
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       word-break: break-all;
     }
-    @media print {
-      body { background: #ffffff !important; }
-      header button, #runBtn, #quickBtn, .sample-btn, .no-print { display: none !important; }
-      .shadow-sm { box-shadow: none !important; }
-      main { max-width: 100% !important; padding: 0 !important; }
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -32,7 +26,7 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 text-xs font-semibold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-            OPEN LAB · v2.3.4
+            OPEN LAB · v2.5
           </span>
           <span class="text-xs text-slate-400" data-i18n="subtitle_tag">Heuristic &amp; Educational Tool</span>
         </div>
@@ -71,12 +65,6 @@
           <input id="inputN" type="text" value="37485885322259874338998428986"
             class="mono w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-cyan-600 focus:border-cyan-600 outline-none text-sm bg-slate-50"
             placeholder="Enter any positive integer..." />
-          <div class="flex flex-wrap items-center gap-1.5 mt-2 no-print">
-            <button type="button" id="pasteNBtn" class="px-2.5 py-1 text-xs font-medium rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">Paste N</button>
-            <button type="button" id="copyNBtn" class="px-2.5 py-1 text-xs font-medium rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">Copy N</button>
-            <button type="button" id="shareNBtn" class="px-2.5 py-1 text-xs font-medium rounded bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200">Share N</button>
-            <button type="button" id="clearNBtn" class="px-2.5 py-1 text-xs font-medium rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">Clear</button>
-          </div>
           <div class="flex flex-wrap gap-1.5 mt-2">
             <span class="text-xs text-slate-400 self-center mr-1" data-i18n="label_samples">Samples:</span>
             <button class="sample-btn px-2 py-0.5 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700 mono" data-val="1711850">1711850</button>
@@ -114,11 +102,15 @@
       <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
         <div class="text-xs text-slate-500" id="statusMsg">Ready.</div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="quickBtn" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm shadow-sm transition" title="Check N primality only (fast for 100+ digits)">
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer">
+            <input id="fastAutoChk" type="checkbox" checked class="rounded text-cyan-700" />
+            <span>Auto Fast-Scan (Any Length)</span>
+          </label>
+          <button id="quickBtn" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm shadow-sm transition" title="Check N primality only for ANY digit length (fast, no limit)">
             Quick Check (N Only)
           </button>
           <button id="runBtn" class="px-6 py-2.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-semibold text-sm shadow-sm transition">
-            Run Analysis
+            Run Analysis (All)
           </button>
         </div>
       </div>
@@ -126,21 +118,6 @@
 
     <!-- Results Container -->
     <div id="results" class="space-y-6 hidden">
-
-      <!-- Report Actions Bar -->
-      <section class="bg-white rounded-xl border border-slate-200 shadow-sm px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
-        <div>
-          <h2 class="text-sm font-bold text-slate-800">Report Actions</h2>
-          <p class="text-xs text-slate-500">Copy, share, download (.txt / .json), or print this audit report.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="copyReportBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">Copy Report</button>
-          <button type="button" id="shareReportBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white">Share Report</button>
-          <button type="button" id="dlTxtBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white">Download TXT</button>
-          <button type="button" id="dlJsonBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white">Download JSON</button>
-          <button type="button" id="printBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white">Print / PDF</button>
-        </div>
-      </section>
 
       <!-- Core Stats Grid -->
       <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -180,7 +157,11 @@
               Direct primality proof/check for your entered number N — separate from block ghost windows.
             </p>
           </div>
-          <span id="auditBadge" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-200 text-slate-800">—</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="copyAuditBtn" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white transition">Copy Audit</button>
+            <button id="dlJsonBtn" class="text-xs font-semibold px-2.5 py-1 rounded bg-cyan-700 hover:bg-cyan-800 text-white transition">Download JSON</button>
+            <span id="auditBadge" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-200 text-slate-800">—</span>
+          </div>
         </div>
         <div class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
           <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
@@ -217,13 +198,14 @@
           </p>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
+          <table class="w-full text-xs sm:text-sm text-left table-fixed">
             <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
               <tr>
-                <th class="px-3 py-2">Scale</th>
-                <th class="px-3 py-2">Block Mid (First 10...Last 10)</th>
-                <th class="px-3 py-2">Correction</th>
-                <th class="px-3 py-2">Role</th>
+                <th class="px-2.5 py-2 w-[22%]">Scale</th>
+                <th class="px-2.5 py-2 w-[24%]">Start (10…10)</th>
+                <th class="px-2.5 py-2 w-[24%]">End (10…10)</th>
+                <th class="px-2.5 py-2 w-[16%]">Corr.</th>
+                <th class="px-2.5 py-2 w-[14%]">Role</th>
               </tr>
             </thead>
             <tbody id="largeBlocksBody" class="divide-y divide-slate-100 mono text-xs"></tbody>
@@ -349,7 +331,8 @@
       return result;
     }
 
-    // --- Strong BigInt Miller-Rabin ---
+    // --- Fast Strong BigInt Miller-Rabin (supports any digit length) ---
+    const MR_BASES_FAST = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
     const MR_BASES = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n, 43n, 47n];
     function isPrimeBig(n) {
       if (n < 2n) return false;
@@ -365,6 +348,36 @@
         s++;
       }
       for (const a of MR_BASES) {
+        if (a >= n) continue;
+        let x = modPow(a, d, n);
+        if (x === 1n || x === n - 1n) continue;
+        let composite = true;
+        for (let r = 1; r < s; r++) {
+          x = (x * x) % n;
+          if (x === n - 1n) {
+            composite = false;
+            break;
+          }
+        }
+        if (composite) return false;
+      }
+      return true;
+    }
+
+    function isPrimeFastBig(n) {
+      if (n < 2n) return false;
+      for (let i = 0; i < 25; i++) {
+        const p = ALL_PRIMES_1000[i];
+        if (n === p) return true;
+        if (n % p === 0n) return false;
+      }
+      let d = n - 1n;
+      let s = 0;
+      while ((d & 1n) === 0n) {
+        d >>= 1n;
+        s++;
+      }
+      for (const a of MR_BASES_FAST) {
         if (a >= n) continue;
         let x = modPow(a, d, n);
         if (x === 1n || x === n - 1n) continue;
@@ -402,10 +415,11 @@
       }
     }
 
-    function formatEdgeDigits(val) {
-      const s = String(val);
+    function formatCenterBigInt(val) {
+      if (val === null || val === undefined) return "—";
+      const s = val.toString();
       if (s.length <= 22) return s;
-      return `${s.slice(0, 10)}...${s.slice(-10)} (${s.length}d)`;
+      return `${s.slice(0, 10)}…${s.slice(-10)} (${s.length}d)`;
     }
 
     function getBlockBounds1Based(n, B) {
@@ -466,14 +480,11 @@
       if (gap <= 100n) return [];
       const deserts = [];
       let cur = ((prevP - 1n) / 100n + 1n) * 100n + 1n;
-      let steps = 0;
-      const MAX_STEPS = 25;
-      while (cur + 99n < nextP && steps < MAX_STEPS) {
+      while (cur + 99n < nextP) {
         if (countPrimesInRange(cur, cur + 99n) === 0) {
           deserts.push({ start: cur, end: cur + 99n });
         }
         cur += 100n;
-        steps++;
       }
       return deserts;
     }
@@ -532,7 +543,7 @@
       }
 
       return {
-        badge: isPrime ? "VERIFIED PRIME" : "COMPOSITE",
+        badge: isPrime ? (n.toString().length > 28 ? "PROBABLE PRIME (PRP)" : "VERIFIED PRIME") : "COMPOSITE",
         badgeClass: isPrime
           ? "bg-emerald-100 text-emerald-900 border border-emerald-300"
           : "bg-rose-100 text-rose-900 border border-rose-300",
@@ -549,7 +560,7 @@
       };
     }
 
-    function runAnalysis() {
+    async function runAnalysis() {
       const raw = document.getElementById("inputN").value.replace(/[\s,_]/g, "");
       const statusMsg = document.getElementById("statusMsg");
       if (!/^\d+$/.test(raw)) {
@@ -562,16 +573,28 @@
         return;
       }
 
+      const fastAuto = document.getElementById("fastAutoChk").checked;
+      const isHuge = raw.length > 60 && fastAuto;
+      statusMsg.textContent = isHuge
+        ? `Fast-scanning ${raw.length}-digit N (no limit)...`
+        : `Analyzing ${raw.length}-digit N...`;
+      await new Promise(r => setTimeout(r, 0));
+
       const t0 = performance.now();
       const filterCount = parseInt(document.getElementById("filterLevel").value, 10);
       const filterPrimes = ALL_PRIMES_1000.slice(0, filterCount);
       const mode = document.getElementById("modeSelect").value;
 
-      const nIsPrime = isPrimeBig(N);
-      const prevP = prevPrimeBig(N);
-      const nextP = nextPrimeBig(N);
-      const gap = (prevP !== null && nextP !== null) ? (nextP - prevP) : null;
-      const deserts = raw.length >= 29 ? [] : findVerifiedDeserts(prevP, nextP);
+      const checker = isHuge ? isPrimeFastBig : isPrimeBig;
+      const nIsPrime = checker(N);
+
+      let prevP = null, nextP = null, gap = null, deserts = [];
+      if (!isHuge) {
+        prevP = prevPrimeBig(N);
+        nextP = nextPrimeBig(N);
+        gap = (prevP !== null && nextP !== null) ? (nextP - prevP) : null;
+        deserts = findVerifiedDeserts(prevP, nextP);
+      }
 
       let scanStart, scanEnd, modeLabel;
       if (mode === "window") {
@@ -594,14 +617,10 @@
       const compositeSurvivors = [];
       let truePrimesInRange = 0;
 
-      const maxScanSpan = 301n;
-      if (scanEnd - scanStart > maxScanSpan) {
-        scanStart = N > 25n ? N - 25n : 2n;
-        scanEnd = N + 25n;
-        modeLabel = modeLabel + " (capped to ±25 for 29+ digits)";
-      }
-      for (let x = scanStart; x <= scanEnd; x += 1n) {
-        const isActual = isPrimeBig(x);
+      const step = isHuge ? 2n : 1n;
+      const firstX = (isHuge && (scanStart & 1n) === 0n) ? scanStart + 1n : scanStart;
+      for (let x = firstX; x <= scanEnd; x += step) {
+        const isActual = checker(x);
         if (isActual) truePrimesInRange++;
 
         let survived = false;
@@ -645,17 +664,17 @@
       tbody.innerHTML = "";
       for (const s of scales) {
         const b = getBlockBounds1Based(N, s.B);
-        const mid = b.start + (s.B >> 1n);
-        let corrStr = "N/A";
+        let corrStr = "N/A (small window)";
         if (s.B >= 10000000n) {
           corrStr = computeCorrection(b.start, s.B).text;
         }
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td class="px-3 py-2 font-sans font-semibold text-slate-700 whitespace-nowrap">${s.label}</td>
-          <td class="px-3 py-2 text-slate-700 whitespace-nowrap" title="${mid.toString()}">${formatEdgeDigits(mid.toString())}</td>
-          <td class="px-3 py-2 text-cyan-800 whitespace-nowrap">${corrStr}</td>
-          <td class="px-3 py-2 font-sans text-slate-500">${s.role}</td>
+          <td class="px-2.5 py-2 font-sans font-semibold text-slate-700 break-words">${s.label}</td>
+          <td class="px-2.5 py-2 text-slate-600" title="${b.start.toString()}">${formatCenterBigInt(b.start)}</td>
+          <td class="px-2.5 py-2 text-slate-600" title="${b.end.toString()}">${formatCenterBigInt(b.end)}</td>
+          <td class="px-2.5 py-2 text-cyan-800 break-words">${corrStr}</td>
+          <td class="px-2.5 py-2 font-sans text-slate-500 break-words">${s.role}</td>
         `;
         tbody.appendChild(tr);
       }
@@ -730,7 +749,24 @@
       const elapsed = (performance.now() - t0).toFixed(2);
       document.getElementById("execTime").textContent = `${elapsed} ms`;
       document.getElementById("results").classList.remove("hidden");
-      statusMsg.textContent = `Completed in ${elapsed} ms.`;
+      statusMsg.textContent = isHuge ? `Fast-Scan completed in ${elapsed} ms (${raw.length} digits, no limit).` : `Completed in ${elapsed} ms.`;
+      window.__lastLabReport = {
+        version: "v2.3",
+        mode: modeLabel,
+        N: raw,
+        digits: raw.length,
+        isPrime: nIsPrime,
+        auditBadge: audit.badge,
+        filterCount,
+        gap: gap !== null ? gap.toString() : null,
+        prevPrime: prevP !== null ? prevP.toString() : null,
+        nextPrime: nextP !== null ? nextP.toString() : null,
+        desertsCount: deserts.length,
+        recall: recallText,
+        precision: precisionText,
+        elapsedMs: Number(elapsed),
+        timestamp: new Date().toISOString()
+      };
     }
 
     function runQuickCheck() {
@@ -794,17 +830,17 @@
       tbody.innerHTML = "";
       for (const s of scales) {
         const b = getBlockBounds1Based(N, s.B);
-        const mid = b.start + (s.B >> 1n);
-        let corrStr = "N/A";
+        let corrStr = "N/A (small window)";
         if (s.B >= 10000000n) {
           corrStr = computeCorrection(b.start, s.B).text;
         }
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td class="px-3 py-2 font-sans font-semibold text-slate-700 whitespace-nowrap">${s.label}</td>
-          <td class="px-3 py-2 text-slate-700 whitespace-nowrap" title="${mid.toString()}">${formatEdgeDigits(mid.toString())}</td>
-          <td class="px-3 py-2 text-cyan-800 whitespace-nowrap">${corrStr}</td>
-          <td class="px-3 py-2 font-sans text-slate-500">${s.role}</td>
+          <td class="px-2.5 py-2 font-sans font-semibold text-slate-700 break-words">${s.label}</td>
+          <td class="px-2.5 py-2 text-slate-600" title="${b.start.toString()}">${formatCenterBigInt(b.start)}</td>
+          <td class="px-2.5 py-2 text-slate-600" title="${b.end.toString()}">${formatCenterBigInt(b.end)}</td>
+          <td class="px-2.5 py-2 text-cyan-800 break-words">${corrStr}</td>
+          <td class="px-2.5 py-2 font-sans text-slate-500 break-words">${s.role}</td>
         `;
         tbody.appendChild(tr);
       }
@@ -825,225 +861,60 @@
       document.getElementById("execTime").textContent = `${elapsed} ms`;
       document.getElementById("results").classList.remove("hidden");
       statusMsg.textContent = `Quick Check completed in ${elapsed} ms.`;
-    }
-
-    document.querySelectorAll(".sample-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById("inputN").value = btn.getAttribute("data-val");
-        runAnalysisAsync();
-      });
-    });
-
-    let lastReport = null;
-
-    function buildReportData(N, raw, mode, filterCount, nIsPrime, audit, gap, prevP, nextP, deserts, elapsed) {
-      const isProbableOnly = nIsPrime && raw.length >= 29;
-      return {
-        tool: "Thamizhan Fire Prime Law (v2.3.4)",
-        author: "Tamilbharani.S.G",
-        timestamp: new Date().toISOString(),
-        mode,
-        filterPrimesCount: filterCount,
-        number: raw,
+      window.__lastLabReport = {
+        version: "v2.3",
+        mode: "Quick Check (N Only)",
+        N: raw,
         digits: raw.length,
-        status: nIsPrime ? (isProbableOnly ? "PROBABLE PRIME (PRP)" : "PRIME") : "COMPOSITE",
+        isPrime: nIsPrime,
         auditBadge: audit.badge,
-        smallFactor: audit.factor,
-        millerRabin: audit.mr,
-        modularResidues: audit.mod,
-        parity: audit.parity,
-        filterSurvival: audit.filter,
-        gap: gap !== null ? gap.toString() : "Skipped",
-        prevPrime: prevP !== null ? prevP.toString() : "Skipped",
-        nextPrime: nextP !== null ? nextP.toString() : "Skipped",
-        desertsCount: Array.isArray(deserts) ? deserts.length : "Skipped",
-        execTimeMs: Number(elapsed)
+        filterCount,
+        elapsedMs: Number(elapsed),
+        timestamp: new Date().toISOString()
       };
     }
 
-    function formatReportText(r) {
-      return [
-        "=== Thamizhan Fire Prime Law — Audit Report ===",
-        "Author: " + r.author + " | Tool: " + r.tool,
-        "Time: " + r.timestamp,
-        "Mode: " + r.mode + " | Filter Primes: " + r.filterPrimesCount,
-        "Digits: " + r.digits + " | Status: " + r.status,
-        "Target N: " + r.number,
-        "Audit Badge: " + r.auditBadge,
-        "Small Factor: " + r.smallFactor,
-        "Miller-Rabin: " + r.millerRabin,
-        "Residues: " + r.modularResidues + " (" + r.parity + ")",
-        "Filter Survival: " + r.filterSurvival,
-        "Prev Prime: " + r.prevPrime,
-        "Next Prime: " + r.nextPrime,
-        "Gap: " + r.gap + " | 100-Deserts: " + r.desertsCount,
-        "Execution: " + r.execTimeMs + " ms"
-      ].join("\n");
-    }
-
-    function finalizeReport(modeName, gapVal, prevVal, nextVal, desertsVal) {
-      const raw = document.getElementById("inputN").value.replace(/[\s,_]/g, "");
-      if (!/^\d+$/.test(raw)) return;
-      const N = BigInt(raw);
-      const filterCount = parseInt(document.getElementById("filterLevel").value, 10);
-      const badgeText = document.getElementById("auditBadge").textContent || "—";
-      const nIsPrime = badgeText.includes("PRIME") && !badgeText.includes("NOT PRIME");
-      const badgeEl = document.getElementById("auditBadge");
-      if (nIsPrime && raw.length >= 29) {
-        badgeEl.textContent = "PROBABLE PRIME (PRP)";
-      }
-      const audit = {
-        badge: badgeEl.textContent,
-        factor: document.getElementById("auditFactor").textContent || "—",
-        mr: document.getElementById("auditMR").textContent || "—",
-        mod: document.getElementById("auditMod").textContent || "—",
-        parity: document.getElementById("auditParity").textContent || "—",
-        filter: document.getElementById("auditFilter").textContent || "—"
-      };
-      const execText = (document.getElementById("execTime").textContent || "0").replace(" ms", "");
-      lastReport = buildReportData(N, raw, modeName, filterCount, nIsPrime, audit, gapVal, prevVal, nextVal, desertsVal, execText);
-    }
-
-    const _origRunAnalysis = runAnalysis;
-    runAnalysis = function() {
-      _origRunAnalysis();
-      const prevText = document.getElementById("resPrevNext").textContent || "";
-      const gapText = (document.getElementById("resGap").textContent || "").replace("Gap: ", "");
-      finalizeReport(document.getElementById("modeSelect").value, gapText, prevText, prevText, []);
-    };
-
-    const _origRunQuickCheck = runQuickCheck;
-    runQuickCheck = function() {
-      _origRunQuickCheck();
-      finalizeReport("quick-check", "Skipped", "Skipped", "Skipped", "Skipped");
-    };
-
-
-    // Non-blocking chunked runner to prevent UI freeze on 29+ digit inputs
-    function yieldFrame() {
-      return new Promise(resolve => setTimeout(resolve, 0));
-    }
-
-    async function runQuickCheckAsync() {
-      const statusMsg = document.getElementById("statusMsg");
-      statusMsg.textContent = "Checking N (non-blocking)...";
-      await yieldFrame();
-      runQuickCheck();
-    }
-
-    async function runAnalysisAsync() {
-      const raw = document.getElementById("inputN").value.replace(/[\s,_]/g, "");
-      const statusMsg = document.getElementById("statusMsg");
-      if (!/^\d+$/.test(raw)) {
-        statusMsg.textContent = "Please enter a valid positive integer.";
-        return;
-      }
-      statusMsg.textContent = raw.length >= 29
-        ? "Running bounded analysis for 29+ digit N..."
-        : "Running analysis...";
-      await yieldFrame();
-      runAnalysis();
-    }
-
-    document.getElementById("quickBtn").onclick = runQuickCheckAsync;
-    document.getElementById("runBtn").onclick = runAnalysisAsync;
-
-    async function copyText(text, msg) {
+    document.getElementById("copyAuditBtn").addEventListener("click", async () => {
+      if (!window.__lastLabReport) return;
+      const r = window.__lastLabReport;
+      const text = [
+        `Thamizhan Fire Prime Law (${r.version})`,
+        `Mode: ${r.mode}`,
+        `Status: ${r.auditBadge} (${r.digits} digits)`,
+        `N: ${r.N}`,
+        r.gap ? `Gap: ${r.gap}` : null,
+        r.recall ? `Recall: ${r.recall}` : null,
+        `Time: ${r.elapsedMs} ms`
+      ].filter(Boolean).join("\n");
       try {
         await navigator.clipboard.writeText(text);
-        document.getElementById("statusMsg").textContent = msg;
-      } catch (e) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        document.getElementById("statusMsg").textContent = msg;
+        document.getElementById("statusMsg").textContent = "Audit copied to clipboard.";
+      } catch {
+        document.getElementById("statusMsg").textContent = "Clipboard copy not permitted in this browser.";
       }
-    }
-
-    async function shareText(title, text, fallbackMsg) {
-      if (navigator.share) {
-        try {
-          await navigator.share({ title, text });
-          return;
-        } catch (e) { /* user cancelled */ }
-      }
-      await copyText(text, fallbackMsg);
-    }
-
-    function downloadFile(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    document.getElementById("copyNBtn").addEventListener("click", () => {
-      const val = document.getElementById("inputN").value.trim();
-      copyText(val, "Number N copied to clipboard.");
-    });
-
-    document.getElementById("pasteNBtn").addEventListener("click", async () => {
-      try {
-        const txt = await navigator.clipboard.readText();
-        const cleaned = txt.replace(/[\s,_]/g, "");
-        if (/^\d+$/.test(cleaned)) {
-          document.getElementById("inputN").value = cleaned;
-          runQuickCheck();
-        } else {
-          document.getElementById("statusMsg").textContent = "Clipboard does not contain a valid integer.";
-        }
-      } catch (e) {
-        document.getElementById("statusMsg").textContent = "Clipboard paste permission denied; paste manually.";
-      }
-    });
-
-    document.getElementById("shareNBtn").addEventListener("click", () => {
-      const val = document.getElementById("inputN").value.trim();
-      shareText("Target Number N — Prime Lab", val, "Number N copied for sharing.");
-    });
-
-    document.getElementById("clearNBtn").addEventListener("click", () => {
-      document.getElementById("inputN").value = "";
-      document.getElementById("statusMsg").textContent = "Cleared.";
-    });
-
-    document.getElementById("copyReportBtn").addEventListener("click", () => {
-      if (!lastReport) return;
-      copyText(formatReportText(lastReport), "Audit report copied to clipboard.");
-    });
-
-    document.getElementById("shareReportBtn").addEventListener("click", () => {
-      if (!lastReport) return;
-      shareText("Thamizhan Fire Prime Law — Audit Report", formatReportText(lastReport), "Report copied for sharing.");
-    });
-
-    document.getElementById("dlTxtBtn").addEventListener("click", () => {
-      if (!lastReport) return;
-      downloadFile(`prime-audit-${lastReport.digits}d.txt`, formatReportText(lastReport), "text/plain;charset=utf-8");
     });
 
     document.getElementById("dlJsonBtn").addEventListener("click", () => {
-      if (!lastReport) return;
-      downloadFile(`prime-audit-${lastReport.digits}d.json`, JSON.stringify(lastReport, null, 2), "application/json;charset=utf-8");
+      if (!window.__lastLabReport) return;
+      const blob = new Blob([JSON.stringify(window.__lastLabReport, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `prime-audit-${window.__lastLabReport.digits}d.json`;
+      a.click();
+      URL.revokeObjectURL(url);
     });
 
-    document.getElementById("printBtn").addEventListener("click", () => {
-      window.print();
+    document.getElementById("quickBtn").addEventListener("click", runQuickCheck);
+    document.getElementById("runBtn").addEventListener("click", runAnalysis);
+    document.querySelectorAll(".sample-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("inputN").value = btn.getAttribute("data-val");
+        runAnalysis();
+      });
     });
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', runQuickCheckAsync);
-    } else {
-      runQuickCheckAsync();
-    }
+    runAnalysis();
   </script>
 </body>
 </html>
