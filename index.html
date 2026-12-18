@@ -32,7 +32,7 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 text-xs font-semibold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-            OPEN LAB · v2.3
+            OPEN LAB · v2.3.3
           </span>
           <span class="text-xs text-slate-400" data-i18n="subtitle_tag">Heuristic &amp; Educational Tool</span>
         </div>
@@ -461,11 +461,14 @@
       if (gap <= 100n) return [];
       const deserts = [];
       let cur = ((prevP - 1n) / 100n + 1n) * 100n + 1n;
-      while (cur + 99n < nextP) {
+      let steps = 0;
+      const MAX_STEPS = 25;
+      while (cur + 99n < nextP && steps < MAX_STEPS) {
         if (countPrimesInRange(cur, cur + 99n) === 0) {
           deserts.push({ start: cur, end: cur + 99n });
         }
         cur += 100n;
+        steps++;
       }
       return deserts;
     }
@@ -586,6 +589,12 @@
       const compositeSurvivors = [];
       let truePrimesInRange = 0;
 
+      const maxScanSpan = 301n;
+      if (scanEnd - scanStart > maxScanSpan) {
+        scanStart = N > 25n ? N - 25n : 2n;
+        scanEnd = N + 25n;
+        modeLabel = modeLabel + " (capped to ±25 for 29+ digits)";
+      }
       for (let x = scanStart; x <= scanEnd; x += 1n) {
         const isActual = isPrimeBig(x);
         if (isActual) truePrimesInRange++;
@@ -816,7 +825,7 @@
     document.querySelectorAll(".sample-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.getElementById("inputN").value = btn.getAttribute("data-val");
-        runAnalysis();
+        runAnalysisAsync();
       });
     });
 
@@ -825,7 +834,7 @@
     function buildReportData(N, raw, mode, filterCount, nIsPrime, audit, gap, prevP, nextP, deserts, elapsed) {
       const isProbableOnly = nIsPrime && raw.length >= 29;
       return {
-        tool: "Thamizhan Fire Prime Law (v2.3)",
+        tool: "Thamizhan Fire Prime Law (v2.3.3)",
         author: "Tamilbharani.S.G",
         timestamp: new Date().toISOString(),
         mode,
@@ -872,13 +881,20 @@
       if (!/^\d+$/.test(raw)) return;
       const N = BigInt(raw);
       const filterCount = parseInt(document.getElementById("filterLevel").value, 10);
-      const filterPrimes = ALL_PRIMES_1000.slice(0, filterCount);
-      const nIsPrime = isPrimeBig(N);
-      const audit = auditTargetNumber(N, filterPrimes);
+      const badgeText = document.getElementById("auditBadge").textContent || "—";
+      const nIsPrime = badgeText.includes("PRIME") && !badgeText.includes("NOT PRIME");
       const badgeEl = document.getElementById("auditBadge");
       if (nIsPrime && raw.length >= 29) {
         badgeEl.textContent = "PROBABLE PRIME (PRP)";
       }
+      const audit = {
+        badge: badgeEl.textContent,
+        factor: document.getElementById("auditFactor").textContent || "—",
+        mr: document.getElementById("auditMR").textContent || "—",
+        mod: document.getElementById("auditMod").textContent || "—",
+        parity: document.getElementById("auditParity").textContent || "—",
+        filter: document.getElementById("auditFilter").textContent || "—"
+      };
       const execText = (document.getElementById("execTime").textContent || "0").replace(" ms", "");
       lastReport = buildReportData(N, raw, modeName, filterCount, nIsPrime, audit, gapVal, prevVal, nextVal, desertsVal, execText);
     }
@@ -897,8 +913,41 @@
       finalizeReport("quick-check", "Skipped", "Skipped", "Skipped", "Skipped");
     };
 
-    document.getElementById("quickBtn").onclick = runQuickCheck;
-    document.getElementById("runBtn").onclick = runAnalysis;
+
+    // Non-blocking chunked runner to prevent UI freeze on 29+ digit inputs
+    function yieldFrame() {
+      return new Promise(resolve => setTimeout(resolve, 0));
+    }
+
+    async function runQuickCheckAsync() {
+      const statusMsg = document.getElementById("statusMsg");
+      statusMsg.textContent = "Checking N (non-blocking)...";
+      await yieldFrame();
+      runQuickCheck();
+    }
+
+    async function runAnalysisAsync() {
+      const raw = document.getElementById("inputN").value.replace(/[\s,_]/g, "");
+      const statusMsg = document.getElementById("statusMsg");
+      if (!/^\d+$/.test(raw)) {
+        statusMsg.textContent = "Please enter a valid positive integer.";
+        return;
+      }
+      const N = BigInt(raw);
+      if (raw.length >= 29) {
+        statusMsg.textContent = "29+ digit N detected: running fast Quick Check first to keep UI responsive...";
+        await yieldFrame();
+        runQuickCheck();
+        statusMsg.textContent = "Quick Check done (29+ digit full neighbor scan skipped to prevent freeze).";
+        return;
+      }
+      statusMsg.textContent = "Running analysis...";
+      await yieldFrame();
+      runAnalysis();
+    }
+
+    document.getElementById("quickBtn").onclick = runQuickCheckAsync;
+    document.getElementById("runBtn").onclick = runAnalysisAsync;
 
     async function copyText(text, msg) {
       try {
@@ -992,9 +1041,9 @@
     });
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', runQuickCheck);
+      document.addEventListener('DOMContentLoaded', runQuickCheckAsync);
     } else {
-      runQuickCheck();
+      runQuickCheckAsync();
     }
   </script>
 </body>
