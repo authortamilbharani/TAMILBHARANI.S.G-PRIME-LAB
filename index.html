@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thamizhan Fire Prime Law — Block Ghost &amp; Prime Filter Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans Tamil', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-700 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-xs font-semibold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+            OPEN LAB · v2.0
+          </span>
+          <span class="text-xs text-slate-400" data-i18n="subtitle_tag">Heuristic &amp; Educational Tool</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight mt-1">
+          Thamizhan Fire Prime Law
+        </h1>
+        <p class="text-sm text-slate-300 mt-0.5" data-i18n="hero_desc">
+          Interactive Block Ghost, Verified Zero-Prime Desert &amp; Multi-Prime Sieve Lab — by Tamilbharani.S.G
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="langBtn" class="px-3.5 py-2 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white transition">
+          தமிழ் / English
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+
+    <!-- Disclaimer -->
+    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg text-sm text-amber-900">
+      <strong data-i18n="note_title">Methodological Note:</strong>
+      <span data-i18n="note_body">
+        This tool demonstrates an experimental multi-scale block framework. Divisibility filters (up to 37, 100, or 1000) eliminate composite numbers with 100% recall (0 true primes missed), and final primality is verified using deterministic/strong BigInt Miller–Rabin testing.
+      </span>
+    </div>
+
+    <!-- Input Panel -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="label_number">
+            Target Integer (N — supports BigInt, 29+ digits)
+          </label>
+          <input id="inputN" type="text" value="37485885322259874338998428986"
+            class="mono w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-cyan-600 focus:border-cyan-600 outline-none text-sm bg-slate-50"
+            placeholder="Enter any positive integer..." />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <span class="text-xs text-slate-400 self-center mr-1" data-i18n="label_samples">Samples:</span>
+            <button class="sample-btn px-2 py-0.5 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700 mono" data-val="1711850">1711850</button>
+            <button class="sample-btn px-2 py-0.5 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700 mono" data-val="47326800">47326800 (Desert)</button>
+            <button class="sample-btn px-2 py-0.5 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700 mono" data-val="1000000000000">10^12</button>
+            <button class="sample-btn px-2 py-0.5 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700 mono" data-val="574945883794728884598454833">27-digit</button>
+            <button class="sample-btn px-2 py-0.5 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700 mono" data-val="37485885322259874338998428986">29-digit</button>
+            <button class="sample-btn px-2 py-0.5 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700 mono" data-val="91827364556473829102938475612">29-digit (2 Deserts)</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="label_filter">
+            Elimination Filter Level
+          </label>
+          <select id="filterLevel" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-cyan-600 bg-slate-50 text-sm">
+            <option value="12">Up to 37 (12 Primes)</option>
+            <option value="25">Up to 100 (25 Primes)</option>
+            <option value="168" selected>Up to 1000 (168 Primes)</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="label_mode">
+            Analysis Mode
+          </label>
+          <select id="modeSelect" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-cyan-600 bg-slate-50 text-sm">
+            <option value="window" data-i18n="mode_window">Neighborhood Window (±25)</option>
+            <option value="block100" data-i18n="mode_block100">Full 100-Block Filter</option>
+            <option value="twins" data-i18n="mode_twins">Twin Primes &amp; Gaps (±150)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+        <div class="text-xs text-slate-500" id="statusMsg">Ready.</div>
+        <button id="runBtn" class="px-6 py-2.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-semibold text-sm shadow-sm transition">
+          Run Analysis
+        </button>
+      </div>
+    </section>
+
+    <!-- Results Container -->
+    <div id="results" class="space-y-6 hidden">
+
+      <!-- Core Stats Grid -->
+      <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-400 uppercase" data-i18n="card_status">Target Status</div>
+          <div id="resStatus" class="text-xl font-bold text-slate-900 mt-1">—</div>
+          <div id="resDigits" class="text-xs text-slate-500 mt-1 mono">—</div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-400 uppercase" data-i18n="card_prev_next">Prev / Next Prime &amp; Gap</div>
+          <div id="resGap" class="text-xl font-bold text-cyan-800 mt-1">—</div>
+          <div id="resPrevNext" class="text-xs text-slate-600 mt-1 mono leading-relaxed">—</div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-400 uppercase" data-i18n="card_desert">Verified 0-Prime 100-Desert</div>
+          <div id="resDesertBadge" class="text-xl font-bold mt-1">—</div>
+          <div id="resDesertDetail" class="text-xs text-slate-600 mt-1 mono leading-relaxed">—</div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-400 uppercase" data-i18n="card_accuracy">Filter Recall &amp; Precision</div>
+          <div id="resRecall" class="text-xl font-bold text-emerald-700 mt-1">100.0% Recall</div>
+          <div id="resPrecision" class="text-xs text-slate-600 mt-1">—</div>
+        </div>
+      </section>
+
+      <!-- Large Block Ghost & Correction -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+          <h2 class="text-sm font-bold text-slate-800" data-i18n="sec_large_blocks">
+            Multi-Scale Ghost Centre &amp; Density-Slope Correction
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Formula: Correction = B² / (12 · Mid · ln(Mid)) &nbsp;|&nbsp; Ghost = Mid − Correction
+          </p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-2.5">Block Scale</th>
+                <th class="px-4 py-2.5">Block Start</th>
+                <th class="px-4 py-2.5">Block End</th>
+                <th class="px-4 py-2.5">Correction (Float)</th>
+                <th class="px-4 py-2.5">Role</th>
+              </tr>
+            </thead>
+            <tbody id="largeBlocksBody" class="divide-y divide-slate-100 mono text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Filter Output Table -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="modeHeading" class="text-sm font-bold text-slate-800">Filtered Candidates &amp; Verified Primes</h2>
+            <p id="modeSub" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <span id="execTime" class="text-xs px-2 py-1 rounded bg-slate-200 text-slate-700 mono">0 ms</span>
+        </div>
+        <div class="p-5 space-y-4">
+          <div id="twinSection" class="hidden bg-indigo-50 border border-indigo-200 rounded-lg p-3.5 text-sm">
+            <div class="font-semibold text-indigo-900 mb-1">Twin Primes Found (p, p + 2):</div>
+            <div id="twinList" class="mono text-xs text-indigo-800"></div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+              Verified Primes (<span id="verifiedCount">0</span>)
+            </h3>
+            <div id="verifiedList" class="flex flex-wrap gap-2 mono text-xs"></div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+              Survivors of Divisibility Filter that are Composite (<span id="compositeCount">0</span>)
+            </h3>
+            <div id="compositeList" class="flex flex-wrap gap-2 mono text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    Thamizhan Fire Prime Law — Open Educational Web Tool · Author: Tamilbharani.S.G
+  </footer>
+
+  <script>
+    // --- Bilingual Strings ---
+    const i18n = {
+      en: {
+        subtitle_tag: "Heuristic & Educational Tool",
+        hero_desc: "Interactive Block Ghost, Verified Zero-Prime Desert & Multi-Prime Sieve Lab — by Tamilbharani.S.G",
+        note_title: "Methodological Note:",
+        note_body: "This tool demonstrates an experimental multi-scale block framework. Divisibility filters (up to 37, 100, or 1000) eliminate composite numbers with 100% recall (0 true primes missed), and final primality is verified using deterministic/strong BigInt Miller–Rabin testing.",
+        label_number: "Target Integer (N — supports BigInt, 29+ digits)",
+        label_samples: "Samples:",
+        label_filter: "Elimination Filter Level",
+        label_mode: "Analysis Mode",
+        mode_window: "Neighborhood Window (±25)",
+        mode_block100: "Full 100-Block Filter",
+        mode_twins: "Twin Primes & Gaps (±150)",
+        card_status: "Target Status",
+        card_prev_next: "Prev / Next Prime & Gap",
+        card_desert: "Verified 0-Prime 100-Desert",
+        card_accuracy: "Filter Recall & Precision",
+        sec_large_blocks: "Multi-Scale Ghost Centre & Density-Slope Correction"
+      },
+      ta: {
+        subtitle_tag: "சோதனை மற்றும் கல்விப் பயன்பாட்டுக் கருவி",
+        hero_desc: "Block Ghost, உறுதிசெய்யப்பட்ட 0-Prime பாலைவனம் மற்றும் பகா எண் வடிகட்டல் ஆய்வுக்கூடம் — Tamilbharani.S.G",
+        note_title: "முக்கியக் குறிப்பு:",
+        note_body: "இந்தக் கருவி ஒரு சோதனை முறையிலான Block Ghost கட்டமைப்பைக் காட்டுகிறது. 37, 100 அல்லது 1000 வரையிலான பகா எண்களின் மடங்குகளை நீக்கும் வடிகட்டலில் உண்மையான பகா எண் எதுவும் விடுபடாது (100% Recall); இறுதி உறுதிப்படுத்தலுக்கு BigInt Miller–Rabin சோதனை பயன்படுகிறது.",
+        label_number: "ஆய்வு எண் (N — BigInt, 29+ இலக்கங்கள்)",
+        label_samples: "மாதிரிகள்:",
+        label_filter: "வடிகட்டல் நிலை (Filter Primes)",
+        label_mode: "ஆய்வு முறை (Mode)",
+        mode_window: "அருகிலுள்ள எல்லை (±25)",
+        mode_block100: "முழு 100-Block வடிகட்டல்",
+        mode_twins: "இரட்டை பகா எண்கள் (±150)",
+        card_status: "எண்ணின் நிலை",
+        card_prev_next: "முந்தைய / அடுத்த பகா எண் & Gap",
+        card_desert: "உறுதிசெய்யப்பட்ட 0-Prime 100-Desert",
+        card_accuracy: "வடிகட்டல் Recall & Precision",
+        sec_large_blocks: "பெரிய தொகுதி Ghost மையம் & அடர்த்தித் திருத்தம்"
+      }
+    };
+    let currentLang = "en";
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "ta" : "en";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+    });
+
+    // --- Generate first 168 primes (up to 997) ---
+    function generatePrimesUpTo(limit) {
+      const sieve = new Uint8Array(limit + 1);
+      const primes = [];
+      for (let i = 2; i <= limit; i++) {
+        if (!sieve[i]) {
+          primes.push(BigInt(i));
+          for (let j = i * i; j <= limit; j += i) sieve[j] = 1;
+        }
+      }
+      return primes;
+    }
+    const ALL_PRIMES_1000 = generatePrimesUpTo(1000); // 168 primes
+
+    // --- BigInt Modular Exponentiation ---
+    function modPow(base, exp, mod) {
+      let result = 1n;
+      base %= mod;
+      while (exp > 0n) {
+        if (exp & 1n) result = (result * base) % mod;
+        exp >>= 1n;
+        base = (base * base) % mod;
+      }
+      return result;
+    }
+
+    // --- Strong BigInt Miller-Rabin ---
+    const MR_BASES = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
+    function isPrimeBig(n) {
+      if (n < 2n) return false;
+      for (let i = 0; i < 12; i++) {
+        const p = ALL_PRIMES_1000[i];
+        if (n === p) return true;
+        if (n % p === 0n) return false;
+      }
+      let d = n - 1n;
+      let s = 0;
+      while ((d & 1n) === 0n) {
+        d >>= 1n;
+        s++;
+      }
+      for (const a of MR_BASES) {
+        if (a >= n) continue;
+        let x = modPow(a, d, n);
+        if (x === 1n || x === n - 1n) continue;
+        let composite = true;
+        for (let r = 1; r < s; r++) {
+          x = (x * x) % n;
+          if (x === n - 1n) {
+            composite = false;
+            break;
+          }
+        }
+        if (composite) return false;
+      }
+      return true;
+    }
+
+    function prevPrimeBig(n) {
+      if (n <= 2n) return null;
+      let x = n - 1n;
+      if (x > 2n && (x & 1n) === 0n) x -= 1n;
+      while (x >= 2n) {
+        if (isPrimeBig(x)) return x;
+        x -= (x === 3n) ? 1n : 2n;
+      }
+      return null;
+    }
+
+    function nextPrimeBig(n) {
+      if (n < 2n) return 2n;
+      let x = n + 1n;
+      if (x > 2n && (x & 1n) === 0n) x += 1n;
+      while (true) {
+        if (isPrimeBig(x)) return x;
+        x += 2n;
+      }
+    }
+
+    function getBlockBounds1Based(n, B) {
+      const start = ((n - 1n) / B) * B + 1n;
+      const end = start + B - 1n;
+      return { start, end };
+    }
+
+    function countPrimesInRange(start, end) {
+      let cnt = 0;
+      for (let x = start; x <= end; x += 1n) {
+        if (isPrimeBig(x)) cnt++;
+      }
+      return cnt;
+    }
+
+    function findVerifiedDeserts(prevP, nextP) {
+      if (prevP === null || nextP === null) return [];
+      const gap = nextP - prevP;
+      if (gap <= 100n) return [];
+      const deserts = [];
+      let cur = ((prevP - 1n) / 100n + 1n) * 100n + 1n;
+      while (cur + 99n < nextP) {
+        if (countPrimesInRange(cur, cur + 99n) === 0) {
+          deserts.push({ start: cur, end: cur + 99n });
+        }
+        cur += 100n;
+      }
+      return deserts;
+    }
+
+    function runAnalysis() {
+      const raw = document.getElementById("inputN").value.replace(/[\s,_]/g, "");
+      const statusMsg = document.getElementById("statusMsg");
+      if (!/^\d+$/.test(raw)) {
+        statusMsg.textContent = "Please enter a valid positive integer.";
+        return;
+      }
+      const N = BigInt(raw);
+      if (N < 1n) {
+        statusMsg.textContent = "Please enter an integer >= 1.";
+        return;
+      }
+
+      const t0 = performance.now();
+      const filterCount = parseInt(document.getElementById("filterLevel").value, 10);
+      const filterPrimes = ALL_PRIMES_1000.slice(0, filterCount);
+      const mode = document.getElementById("modeSelect").value;
+
+      const nIsPrime = isPrimeBig(N);
+      const prevP = prevPrimeBig(N);
+      const nextP = nextPrimeBig(N);
+      const gap = (prevP !== null && nextP !== null) ? (nextP - prevP) : null;
+      const deserts = findVerifiedDeserts(prevP, nextP);
+
+      // Determine scan range
+      let scanStart, scanEnd, modeLabel;
+      if (mode === "window") {
+        scanStart = N > 25n ? N - 25n : 2n;
+        scanEnd = N + 25n;
+        modeLabel = "Neighborhood Window (±25 around N)";
+      } else if (mode === "block100") {
+        const b = getBlockBounds1Based(N, 100n);
+        scanStart = b.start < 2n ? 2n : b.start;
+        scanEnd = b.end;
+        modeLabel = `Full 100-Block (${b.start} .. ${b.end})`;
+      } else {
+        scanStart = N > 150n ? N - 150n : 2n;
+        scanEnd = N + 150n;
+        modeLabel = "Twin Primes & Gaps (±150 around N)";
+      }
+
+      const filterSet = new Set(filterPrimes);
+      const verifiedPrimes = [];
+      const compositeSurvivors = [];
+      let truePrimesInRange = 0;
+
+      for (let x = scanStart; x <= scanEnd; x += 1n) {
+        const isActual = isPrimeBig(x);
+        if (isActual) truePrimesInRange++;
+
+        let survived = false;
+        if (filterSet.has(x)) {
+          survived = true;
+        } else {
+          let divisible = false;
+          for (const p of filterPrimes) {
+            if (x % p === 0n) {
+              divisible = true;
+              break;
+            }
+          }
+          if (!divisible) survived = true;
+        }
+
+        if (survived) {
+          if (isActual) verifiedPrimes.push(x);
+          else compositeSurvivors.push(x);
+        }
+      }
+
+      const totalSurvivors = verifiedPrimes.length + compositeSurvivors.length;
+      const recall = truePrimesInRange > 0 ? ((verifiedPrimes.length / truePrimesInRange) * 100).toFixed(1) : "100.0";
+      const precision = totalSurvivors > 0 ? ((verifiedPrimes.length / totalSurvivors) * 100).toFixed(1) : "0.0";
+
+      // Large Blocks Table
+      const scales = [
+        { label: "100-Block", B: 100n, role: "Local / Desert Window" },
+        { label: "1 Kodi (10^7)", B: 10000000n, role: "Stable Average Trend" },
+        { label: "100 Kodi (10^9)", B: 1000000000n, role: "High-Stability Average" },
+        { label: "1000 Kodi (10^10)", B: 10000000000n, role: "Super-Smooth Average" }
+      ];
+      const tbody = document.getElementById("largeBlocksBody");
+      tbody.innerHTML = "";
+      for (const s of scales) {
+        const b = getBlockBounds1Based(N, s.B);
+        const midFloat = Number(b.start) + Number(s.B) / 2.0;
+        const BNum = Number(s.B);
+        let corrStr = "N/A (small window)";
+        if (s.B >= 10000000n && midFloat > 1) {
+          const corr = (BNum * BNum) / (12.0 * midFloat * Math.log(midFloat));
+          corrStr = corr < 0.0001 ? corr.toExponential(4) : corr.toFixed(4);
+        }
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="px-4 py-2 font-sans font-semibold text-slate-700">${s.label}</td>
+          <td class="px-4 py-2 text-slate-600">${b.start.toString()}</td>
+          <td class="px-4 py-2 text-slate-600">${b.end.toString()}</td>
+          <td class="px-4 py-2 text-cyan-800">${corrStr}</td>
+          <td class="px-4 py-2 font-sans text-slate-500">${s.role}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      // Twin primes
+      const twinSection = document.getElementById("twinSection");
+      const twinList = document.getElementById("twinList");
+      if (mode === "twins") {
+        const twins = [];
+        for (let i = 0; i < verifiedPrimes.length - 1; i++) {
+          if (verifiedPrimes[i + 1] - verifiedPrimes[i] === 2n) {
+            twins.push(`(${verifiedPrimes[i]}, ${verifiedPrimes[i + 1]})`);
+          }
+        }
+        twinSection.classList.remove("hidden");
+        twinList.textContent = twins.length ? twins.join("  ·  ") : "None found in ±150 range.";
+      } else {
+        twinSection.classList.add("hidden");
+      }
+
+      // Populate UI
+      document.getElementById("resStatus").textContent = nIsPrime ? "PRIME" : "COMPOSITE";
+      document.getElementById("resStatus").className = "text-xl font-bold mt-1 " + (nIsPrime ? "text-emerald-700" : "text-slate-900");
+      document.getElementById("resDigits").textContent = `${raw.length} digits`;
+
+      document.getElementById("resGap").textContent = gap !== null ? `Gap: ${gap.toString()}` : "—";
+      document.getElementById("resPrevNext").innerHTML =
+        `Prev: ${prevP !== null ? prevP.toString() + " (-" + (N - prevP).toString() + ")" : "—"}<br>` +
+        `Next: ${nextP !== null ? nextP.toString() + " (+" + (nextP - N).toString() + ")" : "—"}`;
+
+      const desertBadge = document.getElementById("resDesertBadge");
+      const desertDetail = document.getElementById("resDesertDetail");
+      if (deserts.length > 0) {
+        desertBadge.textContent = `${deserts.length} Desert(s) Found`;
+        desertBadge.className = "text-xl font-bold mt-1 text-rose-700";
+        desertDetail.innerHTML = deserts.map(d => `${d.start} .. ${d.end}`).join("<br>");
+      } else {
+        desertBadge.textContent = "No 0-Prime 100-Block";
+        desertBadge.className = "text-xl font-bold mt-1 text-slate-700";
+        desertDetail.textContent = gap !== null && gap > 100n
+          ? "Gap > 100, but no full 100-block boundary has 0 primes."
+          : "Gap ≤ 100.";
+      }
+
+      document.getElementById("resRecall").textContent = `${recall}% Recall (${verifiedPrimes.length}/${truePrimesInRange})`;
+      document.getElementById("resPrecision").textContent = `Precision: ${precision}% (${verifiedPrimes.length}/${totalSurvivors} survivors prime)`;
+
+      document.getElementById("modeHeading").textContent = modeLabel;
+      document.getElementById("modeSub").textContent = `Filter: first ${filterCount} primes (up to ${filterPrimes[filterPrimes.length - 1]})`;
+      document.getElementById("verifiedCount").textContent = verifiedPrimes.length;
+      document.getElementById("compositeCount").textContent = compositeSurvivors.length;
+
+      document.getElementById("verifiedList").innerHTML = verifiedPrimes.length
+        ? verifiedPrimes.map(p => `<span class="px-2 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">${p}</span>`).join("")
+        : `<span class="text-slate-400">No primes in this range.</span>`;
+
+      document.getElementById("compositeList").innerHTML = compositeSurvivors.length
+        ? compositeSurvivors.map(c => `<span class="px-2 py-1 rounded bg-slate-100 text-slate-600 border border-slate-200">${c}</span>`).join("")
+        : `<span class="text-slate-400">0 composite survivors!</span>`;
+
+      const elapsed = (performance.now() - t0).toFixed(2);
+      document.getElementById("execTime").textContent = `${elapsed} ms`;
+      document.getElementById("results").classList.remove("hidden");
+      statusMsg.textContent = `Completed in ${elapsed} ms.`;
+    }
+
+    document.getElementById("runBtn").addEventListener("click", runAnalysis);
+    document.querySelectorAll(".sample-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("inputN").value = btn.getAttribute("data-val");
+        runAnalysis();
+      });
+    });
+
+    // Run once on load
+    runAnalysis();
+  </script>
+</body>
+</html>
