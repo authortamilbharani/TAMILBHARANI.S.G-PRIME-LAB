@@ -26,7 +26,7 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 text-xs font-semibold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-            OPEN LAB · v2.0
+            OPEN LAB · v2.1
           </span>
           <span class="text-xs text-slate-400" data-i18n="subtitle_tag">Heuristic &amp; Educational Tool</span>
         </div>
@@ -185,7 +185,7 @@
           </p>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
+          <table class="w-full min-w-[680px] text-sm text-left">
             <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
               <tr>
                 <th class="px-4 py-2.5">Block Scale</th>
@@ -387,13 +387,11 @@
     }
 
     // BigInt-safe midpoint correction: B^2 / (12 * Mid * ln(Mid))
-    // Uses scaled integer arithmetic for large N so 57+ digit numbers never overflow to Infinity.
     function computeCorrection(start, B) {
       const mid = start + (B >> 1n);
       const lnMid = bigIntLn(mid);
       if (!Number.isFinite(lnMid) || lnMid <= 0) return { text: "N/A", ghost: null };
 
-      // Check if mid fits safely in IEEE-754 float for small-to-medium scales
       const midStr = mid.toString();
       if (midStr.length <= 15 && B <= 10000000000n) {
         const midNum = Number(midStr);
@@ -403,12 +401,11 @@
         return { text: corrStr, ghost: null };
       }
 
-      // For 16+ digit / 57-digit BigInt: compute scaled ratio (B^2 * 10^6) / (12 * mid * ln(mid))
       const scale = 1000000n;
       const lnScaled = BigInt(Math.max(1, Math.round(lnMid * 1e6)));
       const num = B * B * scale * 1000000n;
       const den = 12n * mid * lnScaled;
-      const scaledVal = num / den; // in 1e-6 units
+      const scaledVal = num / den;
       if (scaledVal === 0n) {
         const approx = (Number(B) * Number(B)) / (12.0 * Number(midStr.slice(0, 15)) * Math.pow(10, midStr.length - 15) * lnMid);
         return { text: approx.toExponential(3) + " (approx)", ghost: null };
@@ -536,7 +533,6 @@
       const gap = (prevP !== null && nextP !== null) ? (nextP - prevP) : null;
       const deserts = findVerifiedDeserts(prevP, nextP);
 
-      // Determine scan range
       let scanStart, scanEnd, modeLabel;
       if (mode === "window") {
         scanStart = N > 25n ? N - 25n : 2n;
@@ -592,10 +588,12 @@
 
       // Large Blocks Table
       const scales = [
-        { label: "100-Block", B: 100n, role: "Local / Desert Window" },
-        { label: "1 Kodi (10^7)", B: 10000000n, role: "Stable Average Trend" },
-        { label: "100 Kodi (10^9)", B: 1000000000n, role: "High-Stability Average" },
-        { label: "1000 Kodi (10^10)", B: 10000000000n, role: "Super-Smooth Average" }
+        { label: "100-Block (10^2)", B: 100n, role: "Local / Desert Window" },
+        { label: "10 Million / 1 Crore (10^7)", B: 10000000n, role: "Stable Average Trend" },
+        { label: "1 Billion / 100 Crore (10^9)", B: 1000000000n, role: "High-Stability Average" },
+        { label: "10 Billion / 1000 Crore (10^10)", B: 10000000000n, role: "Super-Smooth Average" },
+        { label: "1 Trillion (10^12)", B: 1000000000000n, role: "Ultra-Smooth Trend" },
+        { label: "1 Quadrillion (10^15)", B: 1000000000000000n, role: "Macro Scale" }
       ];
       const tbody = document.getElementById("largeBlocksBody");
       tbody.innerHTML = "";
@@ -608,15 +606,14 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td class="px-4 py-2 font-sans font-semibold text-slate-700">${s.label}</td>
-          <td class="px-4 py-2 text-slate-600">${b.start.toString()}</td>
-          <td class="px-4 py-2 text-slate-600">${b.end.toString()}</td>
+          <td class="px-4 py-2 text-slate-600 whitespace-nowrap">${b.start.toString()}</td>
+          <td class="px-4 py-2 text-slate-600 whitespace-nowrap">${b.end.toString()}</td>
           <td class="px-4 py-2 text-cyan-800">${corrStr}</td>
           <td class="px-4 py-2 font-sans text-slate-500">${s.role}</td>
         `;
         tbody.appendChild(tr);
       }
 
-      // Twin primes
       const twinSection = document.getElementById("twinSection");
       const twinList = document.getElementById("twinList");
       if (mode === "twins") {
@@ -632,7 +629,6 @@
         twinSection.classList.add("hidden");
       }
 
-      // Populate UI
       const audit = auditTargetNumber(N, filterPrimes);
       const auditBadge = document.getElementById("auditBadge");
       auditBadge.textContent = audit.badge;
@@ -699,7 +695,6 @@
       });
     });
 
-    // Run once on load
     runAnalysis();
   </script>
 </body>
