@@ -26,7 +26,7 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 text-xs font-semibold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-            OPEN LAB · v2.1
+            OPEN LAB · v2.2
           </span>
           <span class="text-xs text-slate-400" data-i18n="subtitle_tag">Heuristic &amp; Educational Tool</span>
         </div>
@@ -101,9 +101,14 @@
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
         <div class="text-xs text-slate-500" id="statusMsg">Ready.</div>
-        <button id="runBtn" class="px-6 py-2.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-semibold text-sm shadow-sm transition">
-          Run Analysis
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="quickBtn" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm shadow-sm transition" title="Check N primality only (fast for 100+ digits)">
+            Quick Check (N Only)
+          </button>
+          <button id="runBtn" class="px-6 py-2.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-semibold text-sm shadow-sm transition">
+            Run Analysis
+          </button>
+        </div>
       </div>
     </section>
 
@@ -687,6 +692,101 @@
       statusMsg.textContent = `Completed in ${elapsed} ms.`;
     }
 
+    function runQuickCheck() {
+      const raw = document.getElementById("inputN").value.replace(/[\s,_]/g, "");
+      const statusMsg = document.getElementById("statusMsg");
+      if (!/^\d+$/.test(raw)) {
+        statusMsg.textContent = "Please enter a valid positive integer.";
+        return;
+      }
+      const N = BigInt(raw);
+      if (N < 1n) {
+        statusMsg.textContent = "Please enter an integer >= 1.";
+        return;
+      }
+
+      const t0 = performance.now();
+      const filterCount = parseInt(document.getElementById("filterLevel").value, 10);
+      const filterPrimes = ALL_PRIMES_1000.slice(0, filterCount);
+      const nIsPrime = isPrimeBig(N);
+      const audit = auditTargetNumber(N, filterPrimes);
+
+      // Update Audit Card
+      const auditBadge = document.getElementById("auditBadge");
+      auditBadge.textContent = audit.badge;
+      auditBadge.className = `text-xs font-semibold px-2.5 py-1 rounded ${audit.badgeClass}`;
+      document.getElementById("auditFactor").textContent = audit.factor;
+      document.getElementById("auditFactorNote").textContent = audit.factorNote;
+      document.getElementById("auditMR").textContent = audit.mr;
+      document.getElementById("auditMRBases").textContent = audit.mrBases;
+      document.getElementById("auditMod").textContent = audit.mod;
+      document.getElementById("auditParity").textContent = audit.parity;
+      document.getElementById("auditFilter").textContent = audit.filter;
+      document.getElementById("auditFilterNote").textContent = audit.filterNote;
+
+      // Update Summary Cards (skipping heavy gap/desert/neighborhood scans)
+      document.getElementById("resStatus").textContent = nIsPrime ? "PRIME" : "COMPOSITE";
+      document.getElementById("resStatus").className = "text-xl font-bold mt-1 " + (nIsPrime ? "text-emerald-700" : "text-slate-900");
+      document.getElementById("resDigits").textContent = `${raw.length} digits (Quick Check)`;
+
+      document.getElementById("resGap").textContent = "Skipped";
+      document.getElementById("resPrevNext").textContent = "Use 'Run Analysis' to scan prev/next primes.";
+
+      const desertBadge = document.getElementById("resDesertBadge");
+      desertBadge.textContent = "Skipped";
+      desertBadge.className = "text-xl font-bold mt-1 text-slate-500";
+      document.getElementById("resDesertDetail").textContent = "Quick mode skips 100-block desert scanning.";
+
+      document.getElementById("resRecall").textContent = "Quick Mode";
+      document.getElementById("resPrecision").textContent = "Only N was verified.";
+
+      // Update Large Blocks Table
+      const scales = [
+        { label: "100-Block (10^2)", B: 100n, role: "Local / Desert Window" },
+        { label: "10 Million / 1 Crore (10^7)", B: 10000000n, role: "Stable Average Trend" },
+        { label: "1 Billion / 100 Crore (10^9)", B: 1000000000n, role: "High-Stability Average" },
+        { label: "10 Billion / 1000 Crore (10^10)", B: 10000000000n, role: "Super-Smooth Average" },
+        { label: "1 Trillion (10^12)", B: 1000000000000n, role: "Ultra-Smooth Trend" },
+        { label: "1 Quadrillion (10^15)", B: 1000000000000000n, role: "Macro Scale" }
+      ];
+      const tbody = document.getElementById("largeBlocksBody");
+      tbody.innerHTML = "";
+      for (const s of scales) {
+        const b = getBlockBounds1Based(N, s.B);
+        let corrStr = "N/A (small window)";
+        if (s.B >= 10000000n) {
+          corrStr = computeCorrection(b.start, s.B).text;
+        }
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="px-4 py-2 font-sans font-semibold text-slate-700">${s.label}</td>
+          <td class="px-4 py-2 text-slate-600 whitespace-nowrap">${b.start.toString()}</td>
+          <td class="px-4 py-2 text-slate-600 whitespace-nowrap">${b.end.toString()}</td>
+          <td class="px-4 py-2 text-cyan-800">${corrStr}</td>
+          <td class="px-4 py-2 font-sans text-slate-500">${s.role}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById("twinSection").classList.add("hidden");
+      document.getElementById("modeHeading").textContent = "Quick Check (N Only)";
+      document.getElementById("modeSub").textContent = "Neighborhood/window scan skipped for speed.";
+      document.getElementById("verifiedCount").textContent = nIsPrime ? "1" : "0";
+      document.getElementById("compositeCount").textContent = nIsPrime ? "0" : "1";
+      document.getElementById("verifiedList").innerHTML = nIsPrime
+        ? `<span class="px-2 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">${N}</span>`
+        : `<span class="text-slate-400">N is composite.</span>`;
+      document.getElementById("compositeList").innerHTML = nIsPrime
+        ? `<span class="text-slate-400">0 composite.</span>`
+        : `<span class="px-2 py-1 rounded bg-slate-100 text-slate-600 border border-slate-200">${N}</span>`;
+
+      const elapsed = (performance.now() - t0).toFixed(2);
+      document.getElementById("execTime").textContent = `${elapsed} ms`;
+      document.getElementById("results").classList.remove("hidden");
+      statusMsg.textContent = `Quick Check completed in ${elapsed} ms.`;
+    }
+
+    document.getElementById("quickBtn").addEventListener("click", runQuickCheck);
     document.getElementById("runBtn").addEventListener("click", runAnalysis);
     document.querySelectorAll(".sample-btn").forEach(btn => {
       btn.addEventListener("click", () => {
