@@ -32,7 +32,7 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 text-xs font-semibold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-            OPEN LAB · v2.3.3
+            OPEN LAB · v2.3.4
           </span>
           <span class="text-xs text-slate-400" data-i18n="subtitle_tag">Heuristic &amp; Educational Tool</span>
         </div>
@@ -217,14 +217,13 @@
           </p>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[680px] text-sm text-left">
+          <table class="w-full text-sm text-left">
             <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
               <tr>
-                <th class="px-4 py-2.5">Block Scale</th>
-                <th class="px-4 py-2.5">Block Start</th>
-                <th class="px-4 py-2.5">Block End</th>
-                <th class="px-4 py-2.5">Correction (Float)</th>
-                <th class="px-4 py-2.5">Role</th>
+                <th class="px-3 py-2">Scale</th>
+                <th class="px-3 py-2">Block Mid (First 10...Last 10)</th>
+                <th class="px-3 py-2">Correction</th>
+                <th class="px-3 py-2">Role</th>
               </tr>
             </thead>
             <tbody id="largeBlocksBody" class="divide-y divide-slate-100 mono text-xs"></tbody>
@@ -403,6 +402,12 @@
       }
     }
 
+    function formatEdgeDigits(val) {
+      const s = String(val);
+      if (s.length <= 22) return s;
+      return `${s.slice(0, 10)}...${s.slice(-10)} (${s.length}d)`;
+    }
+
     function getBlockBounds1Based(n, B) {
       const start = ((n - 1n) / B) * B + 1n;
       const end = start + B - 1n;
@@ -566,7 +571,7 @@
       const prevP = prevPrimeBig(N);
       const nextP = nextPrimeBig(N);
       const gap = (prevP !== null && nextP !== null) ? (nextP - prevP) : null;
-      const deserts = findVerifiedDeserts(prevP, nextP);
+      const deserts = raw.length >= 29 ? [] : findVerifiedDeserts(prevP, nextP);
 
       let scanStart, scanEnd, modeLabel;
       if (mode === "window") {
@@ -640,17 +645,17 @@
       tbody.innerHTML = "";
       for (const s of scales) {
         const b = getBlockBounds1Based(N, s.B);
-        let corrStr = "N/A (small window)";
+        const mid = b.start + (s.B >> 1n);
+        let corrStr = "N/A";
         if (s.B >= 10000000n) {
           corrStr = computeCorrection(b.start, s.B).text;
         }
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td class="px-4 py-2 font-sans font-semibold text-slate-700">${s.label}</td>
-          <td class="px-4 py-2 text-slate-600 whitespace-nowrap">${b.start.toString()}</td>
-          <td class="px-4 py-2 text-slate-600 whitespace-nowrap">${b.end.toString()}</td>
-          <td class="px-4 py-2 text-cyan-800">${corrStr}</td>
-          <td class="px-4 py-2 font-sans text-slate-500">${s.role}</td>
+          <td class="px-3 py-2 font-sans font-semibold text-slate-700 whitespace-nowrap">${s.label}</td>
+          <td class="px-3 py-2 text-slate-700 whitespace-nowrap" title="${mid.toString()}">${formatEdgeDigits(mid.toString())}</td>
+          <td class="px-3 py-2 text-cyan-800 whitespace-nowrap">${corrStr}</td>
+          <td class="px-3 py-2 font-sans text-slate-500">${s.role}</td>
         `;
         tbody.appendChild(tr);
       }
@@ -789,17 +794,17 @@
       tbody.innerHTML = "";
       for (const s of scales) {
         const b = getBlockBounds1Based(N, s.B);
-        let corrStr = "N/A (small window)";
+        const mid = b.start + (s.B >> 1n);
+        let corrStr = "N/A";
         if (s.B >= 10000000n) {
           corrStr = computeCorrection(b.start, s.B).text;
         }
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td class="px-4 py-2 font-sans font-semibold text-slate-700">${s.label}</td>
-          <td class="px-4 py-2 text-slate-600 whitespace-nowrap">${b.start.toString()}</td>
-          <td class="px-4 py-2 text-slate-600 whitespace-nowrap">${b.end.toString()}</td>
-          <td class="px-4 py-2 text-cyan-800">${corrStr}</td>
-          <td class="px-4 py-2 font-sans text-slate-500">${s.role}</td>
+          <td class="px-3 py-2 font-sans font-semibold text-slate-700 whitespace-nowrap">${s.label}</td>
+          <td class="px-3 py-2 text-slate-700 whitespace-nowrap" title="${mid.toString()}">${formatEdgeDigits(mid.toString())}</td>
+          <td class="px-3 py-2 text-cyan-800 whitespace-nowrap">${corrStr}</td>
+          <td class="px-3 py-2 font-sans text-slate-500">${s.role}</td>
         `;
         tbody.appendChild(tr);
       }
@@ -834,7 +839,7 @@
     function buildReportData(N, raw, mode, filterCount, nIsPrime, audit, gap, prevP, nextP, deserts, elapsed) {
       const isProbableOnly = nIsPrime && raw.length >= 29;
       return {
-        tool: "Thamizhan Fire Prime Law (v2.3.3)",
+        tool: "Thamizhan Fire Prime Law (v2.3.4)",
         author: "Tamilbharani.S.G",
         timestamp: new Date().toISOString(),
         mode,
@@ -933,15 +938,9 @@
         statusMsg.textContent = "Please enter a valid positive integer.";
         return;
       }
-      const N = BigInt(raw);
-      if (raw.length >= 29) {
-        statusMsg.textContent = "29+ digit N detected: running fast Quick Check first to keep UI responsive...";
-        await yieldFrame();
-        runQuickCheck();
-        statusMsg.textContent = "Quick Check done (29+ digit full neighbor scan skipped to prevent freeze).";
-        return;
-      }
-      statusMsg.textContent = "Running analysis...";
+      statusMsg.textContent = raw.length >= 29
+        ? "Running bounded analysis for 29+ digit N..."
+        : "Running analysis...";
       await yieldFrame();
       runAnalysis();
     }
