@@ -16,6 +16,12 @@
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       word-break: break-all;
     }
+    @media print {
+      body { background: #ffffff !important; }
+      header button, #runBtn, #quickBtn, .sample-btn, .no-print { display: none !important; }
+      .shadow-sm { box-shadow: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -26,7 +32,7 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 text-xs font-semibold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-            OPEN LAB · v2.2
+            OPEN LAB · v2.3
           </span>
           <span class="text-xs text-slate-400" data-i18n="subtitle_tag">Heuristic &amp; Educational Tool</span>
         </div>
@@ -65,6 +71,12 @@
           <input id="inputN" type="text" value="37485885322259874338998428986"
             class="mono w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-cyan-600 focus:border-cyan-600 outline-none text-sm bg-slate-50"
             placeholder="Enter any positive integer..." />
+          <div class="flex flex-wrap items-center gap-1.5 mt-2 no-print">
+            <button type="button" id="pasteNBtn" class="px-2.5 py-1 text-xs font-medium rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">Paste N</button>
+            <button type="button" id="copyNBtn" class="px-2.5 py-1 text-xs font-medium rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">Copy N</button>
+            <button type="button" id="shareNBtn" class="px-2.5 py-1 text-xs font-medium rounded bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200">Share N</button>
+            <button type="button" id="clearNBtn" class="px-2.5 py-1 text-xs font-medium rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">Clear</button>
+          </div>
           <div class="flex flex-wrap gap-1.5 mt-2">
             <span class="text-xs text-slate-400 self-center mr-1" data-i18n="label_samples">Samples:</span>
             <button class="sample-btn px-2 py-0.5 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700 mono" data-val="1711850">1711850</button>
@@ -114,6 +126,21 @@
 
     <!-- Results Container -->
     <div id="results" class="space-y-6 hidden">
+
+      <!-- Report Actions Bar -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">Report Actions</h2>
+          <p class="text-xs text-slate-500">Copy, share, download (.txt / .json), or print this audit report.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="copyReportBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">Copy Report</button>
+          <button type="button" id="shareReportBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white">Share Report</button>
+          <button type="button" id="dlTxtBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white">Download TXT</button>
+          <button type="button" id="dlJsonBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white">Download JSON</button>
+          <button type="button" id="printBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white">Print / PDF</button>
+        </div>
+      </section>
 
       <!-- Core Stats Grid -->
       <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -793,6 +820,194 @@
         document.getElementById("inputN").value = btn.getAttribute("data-val");
         runAnalysis();
       });
+    });
+
+    let lastReport = null;
+
+    function buildReportData(N, raw, mode, filterCount, nIsPrime, audit, gap, prevP, nextP, deserts, elapsed) {
+      const isProbableOnly = nIsPrime && raw.length >= 29;
+      return {
+        tool: "Thamizhan Fire Prime Law (v2.3)",
+        author: "Tamilbharani.S.G",
+        timestamp: new Date().toISOString(),
+        mode,
+        filterPrimesCount: filterCount,
+        number: raw,
+        digits: raw.length,
+        status: nIsPrime ? (isProbableOnly ? "PROBABLE PRIME (PRP)" : "PRIME") : "COMPOSITE",
+        auditBadge: audit.badge,
+        smallFactor: audit.factor,
+        millerRabin: audit.mr,
+        modularResidues: audit.mod,
+        parity: audit.parity,
+        filterSurvival: audit.filter,
+        gap: gap !== null ? gap.toString() : "Skipped",
+        prevPrime: prevP !== null ? prevP.toString() : "Skipped",
+        nextPrime: nextP !== null ? nextP.toString() : "Skipped",
+        desertsCount: Array.isArray(deserts) ? deserts.length : "Skipped",
+        execTimeMs: Number(elapsed)
+      };
+    }
+
+    function formatReportText(r) {
+      return [
+        "=== Thamizhan Fire Prime Law — Audit Report ===",
+        "Author: " + r.author + " | Tool: " + r.tool,
+        "Time: " + r.timestamp,
+        "Mode: " + r.mode + " | Filter Primes: " + r.filterPrimesCount,
+        "Digits: " + r.digits + " | Status: " + r.status,
+        "Target N: " + r.number,
+        "Audit Badge: " + r.auditBadge,
+        "Small Factor: " + r.smallFactor,
+        "Miller-Rabin: " + r.millerRabin,
+        "Residues: " + r.modularResidues + " (" + r.parity + ")",
+        "Filter Survival: " + r.filterSurvival,
+        "Prev Prime: " + r.prevPrime,
+        "Next Prime: " + r.nextPrime,
+        "Gap: " + r.gap + " | 100-Deserts: " + r.desertsCount,
+        "Execution: " + r.execTimeMs + " ms"
+      ].join("\n");
+    }
+
+    // Hook into runAnalysis / runQuickCheck via wrapper to capture lastReport
+    const _origRunAnalysis = runAnalysis;
+    runAnalysis = function() {
+      _origRunAnalysis();
+      const raw = document.getElementById("inputN").value.replace(/[\s,_]/g, "");
+      if (!/^\d+$/.test(raw)) return;
+      const N = BigInt(raw);
+      const filterCount = parseInt(document.getElementById("filterLevel").value, 10);
+      const filterPrimes = ALL_PRIMES_1000.slice(0, filterCount);
+      const nIsPrime = isPrimeBig(N);
+      const audit = auditTargetNumber(N, filterPrimes);
+      const badgeEl = document.getElementById("auditBadge");
+      if (nIsPrime && raw.length >= 29) {
+        badgeEl.textContent = "PROBABLE PRIME (PRP)";
+      }
+      const prevText = document.getElementById("resPrevNext").textContent || "";
+      const gapText = document.getElementById("resGap").textContent.replace("Gap: ", "");
+      const execText = document.getElementById("execTime").textContent.replace(" ms", "");
+      lastReport = buildReportData(N, raw, document.getElementById("modeSelect").value, filterCount, nIsPrime, audit, gapText, prevText, prevText, [], execText);
+    };
+
+    const _origRunQuickCheck = runQuickCheck;
+    runQuickCheck = function() {
+      _origRunQuickCheck();
+      const raw = document.getElementById("inputN").value.replace(/[\s,_]/g, "");
+      if (!/^\d+$/.test(raw)) return;
+      const N = BigInt(raw);
+      const filterCount = parseInt(document.getElementById("filterLevel").value, 10);
+      const filterPrimes = ALL_PRIMES_1000.slice(0, filterCount);
+      const nIsPrime = isPrimeBig(N);
+      const audit = auditTargetNumber(N, filterPrimes);
+      const badgeEl = document.getElementById("auditBadge");
+      if (nIsPrime && raw.length >= 29) {
+        badgeEl.textContent = "PROBABLE PRIME (PRP)";
+      }
+      const execText = document.getElementById("execTime").textContent.replace(" ms", "");
+      lastReport = buildReportData(N, raw, "quick-check", filterCount, nIsPrime, audit, "Skipped", "Skipped", "Skipped", "Skipped", execText);
+    };
+
+    // Re-bind buttons to wrapped functions
+    const oldRunBtn = document.getElementById("runBtn");
+    const newRunBtn = oldRunBtn.cloneNode(true);
+    oldRunBtn.parentNode.replaceChild(newRunBtn, oldRunBtn);
+    newRunBtn.addEventListener("click", runAnalysis);
+
+    const oldQuickBtn = document.getElementById("quickBtn");
+    const newQuickBtn = oldQuickBtn.cloneNode(true);
+    oldQuickBtn.parentNode.replaceChild(newQuickBtn, oldQuickBtn);
+    newQuickBtn.addEventListener("click", runQuickCheck);
+
+    async function copyText(text, msg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("statusMsg").textContent = msg;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        document.getElementById("statusMsg").textContent = msg;
+      }
+    }
+
+    async function shareText(title, text, fallbackMsg) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text });
+          return;
+        } catch (e) { /* user cancelled */ }
+      }
+      await copyText(text, fallbackMsg);
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("copyNBtn").addEventListener("click", () => {
+      const val = document.getElementById("inputN").value.trim();
+      copyText(val, "Number N copied to clipboard.");
+    });
+
+    document.getElementById("pasteNBtn").addEventListener("click", async () => {
+      try {
+        const txt = await navigator.clipboard.readText();
+        const cleaned = txt.replace(/[\s,_]/g, "");
+        if (/^\d+$/.test(cleaned)) {
+          document.getElementById("inputN").value = cleaned;
+          runQuickCheck();
+        } else {
+          document.getElementById("statusMsg").textContent = "Clipboard does not contain a valid integer.";
+        }
+      } catch (e) {
+        document.getElementById("statusMsg").textContent = "Clipboard paste permission denied; paste manually.";
+      }
+    });
+
+    document.getElementById("shareNBtn").addEventListener("click", () => {
+      const val = document.getElementById("inputN").value.trim();
+      shareText("Target Number N — Prime Lab", val, "Number N copied for sharing.");
+    });
+
+    document.getElementById("clearNBtn").addEventListener("click", () => {
+      document.getElementById("inputN").value = "";
+      document.getElementById("statusMsg").textContent = "Cleared.";
+    });
+
+    document.getElementById("copyReportBtn").addEventListener("click", () => {
+      if (!lastReport) return;
+      copyText(formatReportText(lastReport), "Audit report copied to clipboard.");
+    });
+
+    document.getElementById("shareReportBtn").addEventListener("click", () => {
+      if (!lastReport) return;
+      shareText("Thamizhan Fire Prime Law — Audit Report", formatReportText(lastReport), "Report copied for sharing.");
+    });
+
+    document.getElementById("dlTxtBtn").addEventListener("click", () => {
+      if (!lastReport) return;
+      downloadFile(`prime-audit-${lastReport.digits}d.txt`, formatReportText(lastReport), "text/plain;charset=utf-8");
+    });
+
+    document.getElementById("dlJsonBtn").addEventListener("click", () => {
+      if (!lastReport) return;
+      downloadFile(`prime-audit-${lastReport.digits}d.json`, JSON.stringify(lastReport, null, 2), "application/json;charset=utf-8");
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
     });
 
     runAnalysis();
